@@ -1,0 +1,79 @@
+.auth-page { min-height: 100vh; display: flex; flex-direction: column; }
+
+.auth-header { height: var(--header-h); border-bottom: 1px solid var(--color-border); }
+.auth-header-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.auth-back { font-size: 0.9375rem; color: var(--color-muted); transition: color 0.15s ease; }
+.auth-back:hover { color: var(--color-heading); }
+
+.auth-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  gap: clamp(40px, 8vw, 120px);
+  align-items: center;
+  align-content: center;
+  padding-block: clamp(40px, 8vw, 96px);
+}
+
+.auth-intro h1 {
+  font-size: clamp(2rem, 4.4vw, 2.875rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin-block: 16px;
+}
+
+/* Product motif: the path a deployment takes. Decorative, desktop only. */
+.auth-flow {
+  margin-top: 48px;
+  display: grid;
+  gap: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+}
+.auth-flow li { position: relative; padding: 0 0 22px 28px; }
+.auth-flow li:last-child { padding-bottom: 0; }
+.auth-flow li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-heading);
+  background: var(--color-background);
+}
+.auth-flow li:last-child::before { background: var(--color-accent); border-color: var(--color-accent); }
+.auth-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 4.5px;
+  top: 19px;
+  bottom: 1px;
+  width: 1px;
+  background: var(--color-border-strong);
+}
+
+.auth-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: clamp(24px, 4vw, 36px);
+}
+.auth-form { display: grid; gap: 20px; }
+
+.auth-switch {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9375rem;
+  color: var(--color-muted);
+}
+.auth-switch a { color: var(--color-accent-text); font-weight: 600; }
+.auth-switch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .auth-main { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 32px; max-width: 520px; }
+  .auth-flow { display: none; }
+}

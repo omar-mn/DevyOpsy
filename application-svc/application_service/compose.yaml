@@ -1,0 +1,68 @@
+
+
+services:
+  postgres-app:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-application_service}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-application_service}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - application-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate-app:
+    build: .
+    command: ["node", "scripts/migrate.js"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-application_service}:${POSTGRES_PASSWORD}@postgres-app:5432/${POSTGRES_DB:-application_service}
+    depends_on:
+      postgres-app:
+        condition: service_healthy
+
+  application-svc:
+    build: .
+    image: 3omar0/devyopsy-app:latest
+    env_file: .env
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-application_service}:${POSTGRES_PASSWORD}@postgres-app:5432/${POSTGRES_DB:-application_service}
+      REDIS_URL: ${COMPOSE_REDIS_URL:-redis://redis:6379/0}
+      JWT_PUBLIC_KEY_FILE: /run/secrets/auth-public.pem
+    secrets:
+      - source: auth-public-key
+        target: auth-public.pem
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    depends_on:
+      migrate-app:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready/').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+secrets:
+  auth-public-key:
+    file: ${JWT_PUBLIC_KEY_FILE:?Set JWT_PUBLIC_KEY_FILE to the Auth Service PEM public key}
+
+volumes:
+  application-data:
+  broker-data:
+
+# networks:
+#   default:
+#     name: infraops

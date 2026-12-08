@@ -1,0 +1,47 @@
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: autodeploy-ingress
+#   namespace: app
+#   annotations:
+#     alb.ingress.kubernetes.io/scheme: internet-facing
+#     alb.ingress.kubernetes.io/target-type: ip
+#     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+#     alb.ingress.kubernetes.io/ssl-redirect: '443'
+#     alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:376432388940:certificate/faf8b30d-4afb-4f74-ab06-6199f620a41a
+#     alb.ingress.kubernetes.io/group.name: autodeploy
+#     alb.ingress.kubernetes.io/group.order: "20"
+# spec:
+#   ingressClassName: alb
+#   rules:
+#     - host: www.hussien.store
+#       http:
+#         paths:
+#           - path: /api/auth
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: auth-service
+#                 port:
+#                   number: 80
+#           - path: /api
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: deployment-service
+#                 port:
+#                   number: 80
+#           - path: /applications
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: application-service
+#                 port:
+#                   number: 80
+#           - path: /
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: frontend
+#                 port:
+#                   number: 80

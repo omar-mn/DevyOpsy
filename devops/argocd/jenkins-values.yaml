@@ -1,0 +1,17 @@
+controller:
+  nodeSelector:
+    workload: build
+  tolerations:
+    - key: "dedicated"
+      operator: "Equal"
+      value: "build"
+      effect: "NoSchedule"
+
+agent:
+  nodeSelector:
+    workload: build
+  tolerations:
+    - key: "dedicated"
+      operator: "Equal"
+      value: "build"
+      effect: "NoSchedule"

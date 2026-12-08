@@ -1,0 +1,65 @@
+.field { display: grid; gap: 8px; }
+.field label { font-size: 0.875rem; font-weight: 500; color: var(--color-heading); }
+
+.field-control { position: relative; }
+.field-control input,
+.field-control select,
+.field-control textarea {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--color-background);
+  color: var(--color-heading);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: 0.9375rem;
+  transition: border-color 0.15s ease;
+}
+.field.has-trailing input { padding-right: 48px; }
+.field-control textarea { height: auto; min-height: 104px; padding-block: 11px; line-height: 1.5; resize: vertical; }
+.field-control input::placeholder,
+.field-control textarea::placeholder { color: var(--color-muted); opacity: 0.7; }
+.field-control input:hover,
+.field-control select:hover,
+.field-control textarea:hover { border-color: var(--color-line); }
+.field-control input:focus-visible,
+.field-control select:focus-visible,
+.field-control textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+  border-color: var(--color-accent);
+}
+.field-control input:disabled,
+.field-control select:disabled,
+.field-control textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea { border-color: var(--color-danger); }
+.field.has-error input:focus-visible,
+.field.has-error select:focus-visible,
+.field.has-error textarea:focus-visible { outline-color: var(--color-danger); }
+
+.field-hint, .field-error { font-size: 0.8125rem; line-height: 1.4; }
+.field-hint { color: var(--color-muted); }
+.field-error { color: var(--color-danger); }
+
+.field-toggle {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.field-toggle:hover { color: var(--color-heading); }
+.field-toggle svg { width: 20px; height: 20px; }

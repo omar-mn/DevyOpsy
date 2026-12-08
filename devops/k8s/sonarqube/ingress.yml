@@ -1,0 +1,29 @@
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: sonarqube-ingress
+#   namespace: sonarqube
+#   annotations:
+#     alb.ingress.kubernetes.io/group.name: autodeploy
+#     alb.ingress.kubernetes.io/group.order: "10"
+#     alb.ingress.kubernetes.io/scheme: internet-facing
+#     alb.ingress.kubernetes.io/target-type: ip
+#     alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+#     alb.ingress.kubernetes.io/ssl-redirect: "443"
+#     alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:us-east-1:376432388940:certificate/faf8b30d-4afb-4f74-ab06-6199f620a41a
+#     alb.ingress.kubernetes.io/healthcheck-path: /sonarqube/api/system/status
+#     alb.ingress.kubernetes.io/load-balancer-attributes: routing.http2.enabled=false
+#     alb.ingress.kubernetes.io/success-codes: "200"
+# spec:
+#   ingressClassName: alb
+#   rules:
+#     - host: www.hussien.store
+#       http:
+#         paths:
+#           - path: /sonarqube
+#             pathType: Prefix
+#             backend:
+#               service:
+#                 name: sonarqube
+#                 port:
+#                   number: 9000

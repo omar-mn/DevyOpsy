@@ -1,0 +1,15 @@
+[submodule "build-svc"]
+	path = build-svc
+	url = https://github.com/7ussen2del/build-service.git
+[submodule "users-svc"]
+	path = users-svc
+	url = https://github.com/7ussen2del/auth-service.git
+[submodule "deploy-svc"]
+	path = deploy-svc
+	url = https://github.com/7ussen2del/deployment-service.git
+[submodule "app-svc"]
+	path = application-svc
+	url = https://github.com/7ussen2del/application-service.git
+[submodule "front-svc"]
+	path = front-svc
+	url = https://github.com/7ussen2del/DevyOpsy-frontend.git

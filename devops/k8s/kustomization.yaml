@@ -1,0 +1,141 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+- shared/storageclass.yml
+- shared/cluster-secret-store.yml
+- database/auth-db.yml
+- database/application-db.yml
+- database/build-db.yml
+- database/deploy-db.yml
+- auth-service/external-secret.yml
+- auth-service/deployment.yml
+- auth-service/service.yml
+- auth-service/hpa.yml
+- application-service/external-secret.yml
+- application-service/deployment.yml
+- application-service/service.yml
+- application-service/hpa.yml
+- build-service/external-secret.yml
+- build-service/deployment.yml
+- build-service/service.yml
+- build-service/hpa.yml
+- build-service/worker.yml
+- deployment-service/external-secret.yml
+- deployment-service/deployment.yml
+- deployment-service/service.yml
+- deployment-service/hpa.yml
+- deployment-service/worker.yml
+- redis.yml
+- frontend/deployment.yml
+- frontend/service.yml
+- frontend/hpa.yml
+- shared/ingress.yml
+- gateway/gwclass.yml
+- gateway/lb-conf.yml
+- gateway/gw.yaml
+- gateway/httproute.yml
+- gateway/tgc.yaml
+- gateway/argo-route.yml
+- gateway/jenk-route.yml
+- gateway/grafana-route.yml
+- gateway/prometheus-route.yml
+- sonarqube/httproute.yml
+- sonarqube/postgersql.yml
+- sonarqube/postgresql-secret.yml
+- sonarqube/sonarqube-storageclass.yml
+- sonarqube/sonarqube.yaml
+- monitoring/namespace.yml
+- monitoring/rbac.yml
+- monitoring/prometheus/deployment.yml
+- monitoring/alertmanager/deployment.yml
+- monitoring/alertmanager/external-secret.yml
+- monitoring/grafana/deployment.yml
+- monitoring/grafana/external-secret.yml
+- monitoring/kube-state-metrics.yml
+- monitoring/node-exporter.yml
+- monitoring/redis-exporter.yml
+# - monitoring/postgres-exporters.yml
+# - monitoring/postgres-exporter-secrets.yml
+
+configMapGenerator:
+- literals:
+  - GITEA_URL=http://gitea-http.gitea.svc.cluster.local:3000
+  - GITEA_OWNER=admin
+  - GITEA_REPOSITORY=gitops
+  - GITOPS_BRANCH=main
+  - BUILD_CALLBACK_BASE_URL=http://build-service.app.svc.cluster.local
+  - DOCKERHUB_NAMESPACE=hessen2del
+  - PLATFORM_NAME=devyopsy
+  name: platform-config
+  namespace: app
+- literals:
+  - ENV=local
+  - DEBUG=False
+  - ALLOWED_HOSTS=*
+  - POSTGRES_DB=deploy_service
+  - POSTGRES_USER=deploy
+  - DB_HOST=deploy-db
+  - DB_PORT=5432
+  - JWT_PUBLIC_KEY_PATH=/etc/jwt/public.pem
+  - JWT_ISSUER=auth-service
+  - JWT_AUDIENCE=infraops
+  - GITEA_URL=http://gitea-http.gitea.svc.cluster.local:3000
+  - GITEA_OWNER=devyopsy
+  - GITEA_REPOSITORY=gitops
+  - GITOPS_BRANCH=main
+  - GITOPS_BASE_DOMAIN=hussien.store
+  - APP_SERVICE_URL=http://application-service
+  - DEFAULT_ENVIRONMENT=dev
+  - CELERY_BROKER_URL=redis://redis:6379/0
+  - GATEWAY_NAME=devyopsy-gateway
+  - GATEWAY_NAMESPACE=app
+  name: deployment-config
+  namespace: app
+- literals:
+  - CELERY_BROKER_URL=redis://redis:6379/0
+  - DEPLOYMENT_QUEUE=deployment
+  - APP_SERVICE_URL=http://application-service
+  name: build-config
+  namespace: app
+
+- files:
+  - prometheus.yml=monitoring/prometheus/prometheus.yml
+  - alerts.yml=monitoring/prometheus/alerts.yml
+  name: prometheus-config
+  namespace: monitoring
+
+- files:
+  - alertmanager.yml=monitoring/alertmanager/alertmanager.yml
+  name: alertmanager-config
+  namespace: monitoring
+
+- files:
+  - prometheus.yml=monitoring/grafana/provisioning/datasources/prometheus.yml
+  name: grafana-datasource
+  namespace: monitoring
+
+- files:
+  - provider.yml=monitoring/grafana/provisioning/dashboards/provider.yml
+  name: grafana-dashboard-provider
+  namespace: monitoring
+
+- files:
+  - kubernetes-overview.json=monitoring/grafana/dashboards/kubernetes-overview.json
+  - node-health.json=monitoring/grafana/dashboards/node-health.json
+  - data-services.json=monitoring/grafana/dashboards/data-services.json
+  name: grafana-dashboards
+  namespace: monitoring
+
+# Image tags = git commit SHA pushed to ECR. CD updates these lines.
+images:
+- name: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/application-service
+  newTag: 1dded91eb621c6cf02bef45129a86e4dbec149f7
+- name: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/auth-service
+  newTag: 8d65b603bab4ad74bfe2fd1c7fd7f1f5bfb29e67
+- name: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/build-service
+  newTag: 038a04ff829de6d98b8860df03f6ff94fbd20b84
+- name: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/deploy-service
+  newTag: cf92b5f88fd64e8d18ab2f51f7f18d33fcc02351
+- name: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/frontend
+  newTag: afd402fac600ab5ea7344178674c397ad678091e

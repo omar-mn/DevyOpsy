@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: application-db
+  namespace: app
+spec:
+  clusterIP: None
+  selector:
+    app: application-db
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: application-db
+  namespace: app
+spec:
+  serviceName: application-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: application-db
+  template:
+    metadata:
+      labels:
+        app: application-db
+    spec:
+      nodeSelector:
+        workload: devyopsy
+      securityContext:
+        fsGroup: 70
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: application
+            - name: POSTGRES_USER
+              value: application
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: DB_PASSWORD }
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "application", "-d", "application"]
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-U", "application", "-d", "application"]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: app-gp3
+        resources:
+          requests:
+            storage: 5Gi

@@ -1,0 +1,142 @@
+/* ---------- Shell ---------- */
+.ws { min-height: 100vh; min-height: 100dvh; }
+.ws-content { min-width: 0; }
+.ws-main { padding: clamp(24px, 4vw, 44px) var(--gutter) 72px; }
+.ws-main:focus { outline: none; }
+.ws-main > * { max-width: var(--container); margin-inline: auto; }
+
+/* ---------- Top bar (below 1024px) ---------- */
+.ws-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: calc(var(--gutter) - 10px) var(--gutter);
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ws-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-heading);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.ws-icon-btn:hover { background: var(--color-primary-tint); }
+.ws-icon-btn svg { width: 22px; height: 22px; }
+
+/* ---------- Sidebar: off-canvas drawer by default ---------- */
+.ws-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 60;
+  width: min(288px, 86vw);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-band);
+  border-right: 1px solid var(--color-border);
+  transform: translateX(-100%);
+  visibility: hidden; /* closed drawer is out of the tab order */
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.ws-sidebar.is-open {
+  transform: none;
+  visibility: visible;
+  transition: transform 0.2s ease;
+}
+
+.ws-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  padding: 0;
+  border: 0;
+  background: rgba(25, 23, 25, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.ws-scrim.is-open { opacity: 1; pointer-events: auto; }
+
+.ws-sidebar-head {
+  height: var(--header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.ws-nav { flex: 1; overflow-y: auto; padding: 16px 12px; }
+.ws-nav ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+
+.nav-item {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.nav-item:hover { color: var(--color-heading); background: var(--color-primary-tint); }
+.nav-item.is-active { color: var(--color-accent-text); background: var(--color-primary-tint); font-weight: 600; }
+.nav-icon { flex: none; width: 18px; height: 18px; }
+.nav-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.nav-item.is-disabled { cursor: default; opacity: 0.6; }
+.nav-item.is-disabled:hover { color: var(--color-muted); background: none; }
+.nav-soon {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+}
+
+/* ---------- Account section ---------- */
+.ws-account { flex: none; padding: 12px; border-top: 1px solid var(--color-border); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ws-user { display: flex; align-items: center; gap: 12px; padding: 6px 10px; min-width: 0; }
+.ws-user-text { min-width: 0; }
+.ws-user-name, .ws-user-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-user-name { color: var(--color-heading); font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
+.ws-user-email { color: var(--color-muted); font-size: 0.75rem; line-height: 1.4; }
+
+/* ---------- Desktop: fixed-width column ---------- */
+@media (min-width: 1024px) {
+  .ws { display: grid; grid-template-columns: 264px minmax(0, 1fr); }
+  .ws-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: auto;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+  .ws-scrim, .ws-topbar, .ws-close { display: none; }
+}

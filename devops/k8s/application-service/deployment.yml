@@ -1,0 +1,102 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: application-service
+  namespace: app
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: application-service
+  template:
+    metadata:
+      labels:
+        app: application-service
+    spec:
+      nodeSelector:
+        workload: devyopsy
+      initContainers:
+        - name: wait-for-db
+          image: postgres:17-alpine
+          command: ["sh", "-c", "until pg_isready -h application-db -p 5432; do sleep 3; done"]
+        - name: migrate
+          image: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/application-service
+          command: ["node", "scripts/migrate.js"]
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: DB_PASSWORD }
+            - name: DATABASE_URL
+              value: "postgresql://application:$(DB_PASSWORD)@application-db:5432/application"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: JWT_PUBLIC_KEY_FILE
+              value: "/etc/jwt/public.pem"
+            - name: JWT_ISSUER
+              value: "auth-service"
+            - name: JWT_AUDIENCE
+              value: "infraops"
+            - name: BUILD_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: BUILD_SERVICE_TOKEN }
+            - name: DEPLOY_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: DEPLOY_SERVICE_TOKEN }
+            - name: CORS_ORIGINS
+              value: "https://www.hussien.store"
+      containers:
+        - name: application-service
+          image: 376432388940.dkr.ecr.us-east-1.amazonaws.com/autodeploy/application-service
+          ports:
+            - containerPort: 3000
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: DB_PASSWORD }
+            - name: DATABASE_URL
+              value: "postgresql://application:$(DB_PASSWORD)@application-db:5432/application"
+            - name: REDIS_URL
+              value: "redis://redis:6379/0"
+            - name: JWT_PUBLIC_KEY_FILE
+              value: "/etc/jwt/public.pem"
+            - name: JWT_ISSUER
+              value: "auth-service"
+            - name: JWT_AUDIENCE
+              value: "infraops"
+            - name: BUILD_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: BUILD_SERVICE_TOKEN }
+            - name: DEPLOY_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef: { name: application-secrets, key: DEPLOY_SERVICE_TOKEN }
+            - name: CORS_ORIGINS
+              value: "https://www.hussien.store"
+          volumeMounts:
+            - name: jwt-keys
+              mountPath: /etc/jwt
+              readOnly: true
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet:
+              path: /health/ready/
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live/
+              port: 3000
+            initialDelaySeconds: 40
+            periodSeconds: 10
+      volumes:
+        - name: jwt-keys
+          secret:
+            secretName: application-secrets
+            items:
+              - { key: public.pem, path: public.pem }

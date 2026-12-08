@@ -1,0 +1,73 @@
+/* Builds tab: build history and artifacts. Reuses .panel, .details and .pager. */
+
+.panel-head .head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel-intro-row { padding: 14px 24px; border-bottom: 1px solid var(--color-border); color: var(--color-muted); font-size: 0.875rem; }
+.panel-intro-row .mono { color: var(--color-heading); font-size: 0.8125rem; }
+
+.build-list > li + li { border-top: 1px solid var(--color-border); }
+.build-summary {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 14px 24px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.build-summary:hover { background: var(--color-primary-tint); }
+.build-summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.build-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.build-meta { grid-column: 1; font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-muted); overflow-wrap: anywhere; }
+.build-chevron { grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px; color: var(--color-muted); transition: transform 0.15s ease; }
+.build-summary[aria-expanded="true"] .build-chevron { transform: rotate(180deg); }
+
+.build-detail { border-top: 1px dashed var(--color-border); background: var(--color-background); }
+.build-detail .details dt:first-of-type, .build-detail .details dt:first-of-type + dd { border-top: 0; }
+.build-detail .state { padding: 20px 24px; }
+
+/* delivery_uncertain: neither a success nor a failure, so neither colour is used */
+.chip-uncertain {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px dashed var(--color-line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-heading);
+  white-space: nowrap;
+}
+.chip-uncertain::before { content: "?"; font-weight: 700; }
+
+.build-note { margin: 16px 24px 0; padding: 12px 14px; border: 1px dashed var(--color-line); border-radius: var(--radius); font-size: 0.875rem; color: var(--color-heading); }
+.build-error {
+  margin: 16px 24px 0;
+  padding: 12px 14px;
+  background: var(--color-danger-tint);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  color: var(--color-danger);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.build-error strong { display: block; margin-bottom: 4px; font-family: var(--font-sans, inherit); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.build-detail .details { margin-top: 12px; }
+
+.artifact-id { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--color-accent-text); }
+.artifact-image { font-family: var(--font-mono); font-size: 0.875rem; color: var(--color-heading); overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .build-summary, .panel-intro-row { padding-inline: 18px; }
+  .build-note, .build-error { margin-inline: 18px; }
+  .build-detail .state { padding-inline: 18px; }
+}

@@ -1,0 +1,5 @@
+.settings-stack { max-width: 760px; }
+.profile-id { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--color-border); }
+.profile-id .avatar { width: 44px; height: 44px; font-size: 0.875rem; }
+.profile-name { color: var(--color-heading); font-weight: 600; overflow-wrap: anywhere; }
+.profile-email { color: var(--color-muted); font-size: 0.875rem; overflow-wrap: anywhere; }

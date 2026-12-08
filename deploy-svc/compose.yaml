@@ -1,0 +1,51 @@
+
+services:
+
+  deploy-svc:
+    build: .
+    image: 3omar0/devyopsy-deploy:latest
+    env_file:
+      - .env.dev
+    ports:
+      - 8000:8000
+    depends_on:
+      postgres-deploy:
+        condition: service_healthy
+
+  celery-deploy:
+    build: .
+    image: 3omar0/devyopsy-deploy:latest
+    command: ["celery", "-A", "deploy", "worker", "-Q", "deployment", "-l", "info"]
+    env_file:
+      - .env.dev
+    depends_on:
+      redis:
+        condition: service_started
+      postgres-deploy:
+        condition: service_healthy
+
+  postgres-deploy:
+    image: postgres:15-alpine
+    healthcheck:
+      test: ["CMD-SHELL" , "pg_isready -U postgres"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    env_file:
+      - .env.dev
+    volumes:
+      - postgres_data_deploy:/var/lib/postgresql/data
+
+  gitea:
+    image: gitea/gitea:latest
+    container_name: devyopsy-gitea
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+      - "2222:22"
+    volumes:
+      - gitea-data:/data
+
+volumes:
+  postgres_data_deploy:
+  gitea-data:

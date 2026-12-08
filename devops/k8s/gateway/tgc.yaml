@@ -1,0 +1,43 @@
+apiVersion: gateway.k8s.aws/v1beta1
+kind: TargetGroupConfiguration
+metadata:
+  name: auth-service
+  namespace: app
+spec:
+  targetReference:
+    name: auth-service
+  defaultConfiguration:
+    targetType: ip
+---
+apiVersion: gateway.k8s.aws/v1beta1
+kind: TargetGroupConfiguration
+metadata:
+  name: deployment-service
+  namespace: app
+spec:
+  targetReference:
+    name: deployment-service
+  defaultConfiguration:
+    targetType: ip
+---
+apiVersion: gateway.k8s.aws/v1beta1
+kind: TargetGroupConfiguration
+metadata:
+  name: application-service
+  namespace: app
+spec:
+  targetReference:
+    name: application-service
+  defaultConfiguration:
+    targetType: ip
+---
+apiVersion: gateway.k8s.aws/v1beta1
+kind: TargetGroupConfiguration
+metadata:
+  name: frontend
+  namespace: app
+spec:
+  targetReference:
+    name: frontend
+  defaultConfiguration:
+    targetType: ip

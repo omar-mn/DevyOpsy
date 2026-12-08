@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: autodeploy
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/7ussen2del/GitOps-Deploy.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

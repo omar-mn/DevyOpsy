@@ -1,0 +1,36 @@
+.build-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-heading);
+  white-space: nowrap;
+}
+.build-status::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-accent);
+}
+
+/* Each state has a distinct dot shape, not just a distinct colour. */
+.build-status.is-queued::before { background: transparent; }
+.build-status.is-building::before {
+  background: linear-gradient(90deg, var(--color-accent) 50%, transparent 50%);
+  animation: build-pulse 1.4s ease-in-out infinite;
+}
+.build-status.is-not-built,
+.build-status.is-unknown { color: var(--color-muted); }
+.build-status.is-not-built::before,
+.build-status.is-unknown::before { background: transparent; border: 1.5px dashed var(--color-line); }
+.build-status.is-failed { color: var(--color-danger); border-color: var(--color-danger); }
+.build-status.is-failed::before { background: var(--color-danger); border-color: var(--color-danger); }
+
+@keyframes build-pulse { 50% { opacity: 0.35; } }

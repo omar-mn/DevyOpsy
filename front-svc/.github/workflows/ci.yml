@@ -1,0 +1,39 @@
+name: FrontEnd CI
+
+on:
+  push:
+    branches: [ develop, main ]
+  
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Unit Tests
+        run: npm test --if-present
+  run-ci:
+    needs: lint-and-test
+    uses: 7ussen2del/GitOps-Deploy/.github/workflows/ci-template.yml@main
+    with:
+      service_name: "frontend"
+      image_repo: "frontend" 
+      aws_region: "us-east-1"
+    secrets: inherit

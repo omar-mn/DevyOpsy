@@ -1,0 +1,7 @@
+services:
+  front:
+    build: .
+    image: 3omar0/devyopsy-front:latest
+    command: ["nginx", "-g", "daemon off;"]
+    ports:
+      - 80:80

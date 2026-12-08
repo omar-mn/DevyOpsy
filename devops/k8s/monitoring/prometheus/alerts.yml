@@ -1,0 +1,38 @@
+groups:
+  - name: node-infrastructure
+    rules:
+      - alert: NodeDown
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kubernetes node {{ $labels.node }} is not Ready"
+          description: "The node Ready condition has been false for at least 5 minutes."
+
+      - alert: NodeHighCPU
+        expr: 100 - (avg by (node) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.node }}"
+          description: "Node CPU usage has remained above 85% for 10 minutes."
+
+      - alert: NodeHighMemory
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.node }}"
+          description: "Node memory usage has remained above 85% for 10 minutes."
+
+      - alert: NodeLowDiskSpace
+        expr: (1 - (node_filesystem_avail_bytes{mountpoint="/", fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/", fstype!~"tmpfs|overlay"})) * 100 > 90
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Low root filesystem space on {{ $labels.node }}"
+          description: "Root filesystem usage has remained above 90% for 10 minutes."

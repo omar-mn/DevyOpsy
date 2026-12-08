@@ -1,0 +1,18 @@
+.btn-danger { background: var(--color-danger); color: var(--color-surface); border-color: var(--color-danger); }
+.btn-danger:hover { filter: brightness(0.92); }
+.btn-danger:disabled { opacity: 0.75; cursor: progress; }
+
+.confirm {
+  width: min(440px, calc(100vw - 40px));
+  padding: 24px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+.confirm::backdrop { background: rgba(25, 23, 25, 0.55); }
+.confirm h2 { font-size: 1.125rem; letter-spacing: -0.01em; margin-bottom: 12px; }
+.confirm-body { display: grid; gap: 8px; color: var(--color-muted); font-size: 0.9375rem; }
+.confirm-body strong { color: var(--color-heading); overflow-wrap: anywhere; }
+.confirm-error { margin-top: 16px; font-size: 0.875rem; color: var(--color-danger); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }

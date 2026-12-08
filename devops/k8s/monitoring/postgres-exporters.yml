@@ -1,0 +1,191 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-auth-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-auth-exporter
+  template:
+    metadata:
+      labels:
+        app: postgres-auth-exporter
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:v0.17.1
+          ports:
+            - name: metrics
+              containerPort: 9187
+          env:
+            - name: DATA_SOURCE_URI
+              value: auth-db.app.svc.cluster.local:5432/auth?sslmode=disable
+            - name: DATA_SOURCE_USER
+              value: auth
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: auth-db-exporter-secrets
+                  key: password
+          resources:
+            requests: { cpu: 25m, memory: 48Mi }
+            limits: { cpu: 150m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-auth-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: postgres-auth-exporter
+  ports:
+    - name: metrics
+      port: 9187
+      targetPort: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-application-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-application-exporter
+  template:
+    metadata:
+      labels:
+        app: postgres-application-exporter
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:v0.17.1
+          ports:
+            - name: metrics
+              containerPort: 9187
+          env:
+            - name: DATA_SOURCE_URI
+              value: application-db.app.svc.cluster.local:5432/application?sslmode=disable
+            - name: DATA_SOURCE_USER
+              value: application
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: application-db-exporter-secrets
+                  key: password
+          resources:
+            requests: { cpu: 25m, memory: 48Mi }
+            limits: { cpu: 150m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-application-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: postgres-application-exporter
+  ports:
+    - name: metrics
+      port: 9187
+      targetPort: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-build-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-build-exporter
+  template:
+    metadata:
+      labels:
+        app: postgres-build-exporter
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:v0.17.1
+          ports:
+            - name: metrics
+              containerPort: 9187
+          env:
+            - name: DATA_SOURCE_URI
+              value: build-db.app.svc.cluster.local:5432/build?sslmode=disable
+            - name: DATA_SOURCE_USER
+              value: build
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: build-db-exporter-secrets
+                  key: password
+          resources:
+            requests: { cpu: 25m, memory: 48Mi }
+            limits: { cpu: 150m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-build-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: postgres-build-exporter
+  ports:
+    - name: metrics
+      port: 9187
+      targetPort: metrics
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-deploy-exporter
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-deploy-exporter
+  template:
+    metadata:
+      labels:
+        app: postgres-deploy-exporter
+    spec:
+      containers:
+        - name: postgres-exporter
+          image: prometheuscommunity/postgres-exporter:v0.17.1
+          ports:
+            - name: metrics
+              containerPort: 9187
+          env:
+            - name: DATA_SOURCE_URI
+              value: deploy-db.app.svc.cluster.local:5432/deploy?sslmode=disable
+            - name: DATA_SOURCE_USER
+              value: deploy
+            - name: DATA_SOURCE_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: deploy-db-exporter-secrets
+                  key: password
+          resources:
+            requests: { cpu: 25m, memory: 48Mi }
+            limits: { cpu: 150m, memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-deploy-exporter
+  namespace: monitoring
+spec:
+  selector:
+    app: postgres-deploy-exporter
+  ports:
+    - name: metrics
+      port: 9187
+      targetPort: metrics

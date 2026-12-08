@@ -1,0 +1,53 @@
+/* Deployments tab: list, create form, details and revisions. Reuses .panel, .details, .build-* and .pager. */
+
+.env-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-heading);
+}
+.env-chip.is-prod { border-color: var(--color-accent); color: var(--color-accent-text); }
+
+a.build-summary { text-decoration: none; }
+a.build-summary:hover .artifact-image { text-decoration: underline; text-underline-offset: 3px; }
+.deploy-id { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--color-accent-text); }
+
+.deploy-form { display: grid; gap: 16px; padding: 20px 24px; max-width: 720px; }
+.deploy-fixed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.875rem; color: var(--color-muted); }
+.deploy-preview { border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-background); overflow: hidden; }
+.deploy-preview .details dt, .deploy-preview .details dd { padding-block: 10px; }
+.deploy-preview .details dt { padding-top: 13px; }
+.deploy-form .form-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.deploy-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 18px 24px; border-bottom: 1px solid var(--color-border); }
+.deploy-head h2 { font-size: 1.0625rem; margin-right: auto; }
+.detail-section-title { padding: 12px 24px; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
+.deploy-body .details dt:first-of-type, .deploy-body .details dt:first-of-type + dd { border-top: 0; }
+
+.revision { padding-bottom: 4px; }
+.revision-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 14px 24px 0; }
+.revision .details { margin-top: 8px; }
+.revision .details dt:first-of-type, .revision .details dt:first-of-type + dd { border-top: 1px solid var(--color-border); }
+
+@media (max-width: 640px) {
+  .deploy-form, .deploy-head, .revision-head { padding-inline: 18px; }
+  .detail-section-title { padding-inline: 18px; }
+}
+
+/* Deployed application address (host from the Deployment service) */
+.app-address { display: grid; gap: 8px; }
+.app-address-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.app-address-host { font-family: var(--font-mono); font-size: 0.9375rem; color: var(--color-heading); overflow-wrap: anywhere; }
+.app-address-note { font-size: 0.8125rem; color: var(--color-muted); max-width: 62ch; }
+.app-address.is-compact .app-address-host { font-size: 0.8125rem; }
+.app-address-line { padding: 0 24px 14px; }
+.deploy-body .app-address { padding: 16px 24px; }
+@media (max-width: 640px) { .app-address-line, .deploy-body .app-address { padding-inline: 18px; } }
+
+.deploy-result-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
